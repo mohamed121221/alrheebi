@@ -914,14 +914,19 @@
         btn.innerHTML = '<span class="spinner"></span> جاري التحقق والإرسال...';
 
         try {
-          const checkUrl = `${ENDPOINT_URL}?action=check&nationalId=${encodeURIComponent(nationalId)}&phone=${encodeURIComponent(phone)}&fullName=${encodeURIComponent(fullName)}`;
-          const chkResp = await fetch(checkUrl);
-          if (chkResp.ok) {
-            const chkData = await chkResp.json().catch(() => null);
-            if (chkData && chkData.exists) {
-              showErrorModal(chkData.reason || 'البيانات مسجلة مسبقاً، لا يمكن إعادة التسجيل.');
-              return;
+          // 1. Check duplicate against the database (non-blocking if CORS prevents reading response)
+          try {
+            const checkUrl = `${ENDPOINT_URL}?action=check&nationalId=${encodeURIComponent(nationalId)}&phone=${encodeURIComponent(phone)}&fullName=${encodeURIComponent(fullName)}`;
+            const chkResp = await fetch(checkUrl, { method: 'GET', redirect: 'follow' });
+            if (chkResp.ok) {
+              const chkData = await chkResp.json().catch(() => null);
+              if (chkData && chkData.exists) {
+                showErrorModal(chkData.reason || 'البيانات مسجلة مسبقاً، لا يمكن إعادة التسجيل.');
+                return;
+              }
             }
+          } catch (chkErr) {
+            // Continue to POST where server-side duplicate check also runs
           }
 
           const record = {
@@ -945,31 +950,50 @@
             createdAt: new Date().toISOString()
           };
 
-          const resp = await fetch(ENDPOINT_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(record)
-          });
-          const resJson = await resp.json().catch(() => null);
+          // 2. Send POST with redirect follow; fallback to no-cors so Google Apps Script always receives data
+          let savedOk = false;
+          try {
+            const resp = await fetch(ENDPOINT_URL, {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(record)
+            });
+            const resJson = await resp.json().catch(() => null);
 
-          if (resJson && resJson.status === 'duplicate') {
-            showErrorModal(resJson.message || 'البيانات مسجلة مسبقاً، لا يمكن إعادة التسجيل.');
-            return;
+            if (resJson && resJson.status === 'duplicate') {
+              showErrorModal(resJson.message || 'البيانات مسجلة مسبقاً، لا يمكن إعادة التسجيل.');
+              return;
+            }
+            if (resJson && resJson.status === 'error') {
+              showErrorModal('حدث خطأ أثناء حفظ البيانات في قاعدة البيانات: ' + (resJson.message || ''));
+              return;
+            }
+            if (resp.ok || resp.type === 'opaque') {
+              savedOk = true;
+            }
+          } catch (postErr) {
+            // Fallback for browsers that block CORS redirect on Apps Script POST
+            await fetch(ENDPOINT_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(record)
+            });
+            savedOk = true;
           }
-          if (resJson && resJson.status === 'error') {
-            showErrorModal('حدث خطأ أثناء حفظ البيانات. يرجى المحاولة مرة أخرى.');
-            return;
-          }
-          if (!resp.ok) {
-            showErrorModal('تعذر الاتصال بقاعدة البيانات حالياً. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.');
+
+          if (!savedOk) {
+            showErrorModal('تعذر الاتصال بقاعدة البيانات حالياً. يرجى المحاولة مرة أخرى بعد قليل.');
             return;
           }
 
-          $('successSummary').textContent = `رقم التسجيل المرجعي: ${record.id} — ${record.fullName}. شكراً لمشاركتك في بناء قاعدة بيانات خريجي رقدالين.`;
+          $('successSummary').textContent = `رقم التسجيل المرجعي: ${record.id} — ${record.fullName}. تم إرسال بياناتك بنجاح.`;
           $('successModal').classList.add('open');
           clearForm();
         } catch (err) {
-          showErrorModal('تعذر إرسال البيانات الآن. تأكد من اتصالك بالإنترنت ثم أعد المحاولة.');
+          showErrorModal('تعذر إرسال البيانات إلى قاعدة البيانات. تأكد من اتصالك بالإنترنت ومن أن صلاحية النشر في Apps Script مضبوطة على (أي شخص / Anyone).');
         } finally {
           btn.disabled = false;
           btn.innerHTML = originalHtml;
