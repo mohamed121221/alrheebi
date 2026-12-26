@@ -354,6 +354,20 @@
       border-color: rgba(72, 214, 116, 0.45);
     }
 
+    input.invalid {
+      border-color: rgba(255, 77, 90, 0.78) !important;
+      box-shadow: 0 0 0 3px rgba(255, 77, 90, 0.14) !important;
+    }
+
+    .field-hint {
+      font-size: 0.76rem;
+      min-height: 1.1em;
+      color: var(--text-muted);
+      transition: color 0.18s ease;
+    }
+    .field-hint.ok { color: #5ce085; }
+    .field-hint.err { color: #ff707a; }
+
     select option {
       background: #141a1d;
       color: #f1f5f3;
@@ -665,12 +679,14 @@
 
           <div class="field" style="animation-delay:0.09s">
             <label for="phone">رقم الهاتف / واتساب <span class="req">*</span></label>
-            <input type="tel" id="phone" dir="ltr" style="text-align:right;" required placeholder="0910000000" />
+            <input type="tel" id="phone" dir="ltr" style="text-align:right;" required maxlength="10" inputmode="numeric" placeholder="0910000000" />
+            <span class="field-hint" id="phoneHint">10 أرقام تبدأ بـ 09</span>
           </div>
 
           <div class="field" style="animation-delay:0.13s">
             <label for="nationalId">الرقم الوطني <span class="req">*</span></label>
-            <input type="text" id="nationalId" dir="ltr" style="text-align:right;" required placeholder="12 digits (0-9)" inputmode="numeric" />
+            <input type="text" id="nationalId" dir="ltr" style="text-align:right;" required maxlength="12" inputmode="numeric" placeholder="120000000000" />
+            <span class="field-hint" id="nationalIdHint">0 / 12 رقم</span>
           </div>
 
           <div class="field" style="animation-delay:0.17s">
@@ -695,6 +711,7 @@
           <div class="field" style="animation-delay:0.29s">
             <label for="email">البريد الإلكتروني <span class="req">*</span></label>
             <input type="email" id="email" dir="ltr" style="text-align:right;" required placeholder="example@mail.com" />
+            <span class="field-hint" id="emailHint">مثال: name@gmail.com</span>
           </div>
         </div>
 
@@ -825,12 +842,68 @@
         return String(str || '').replace(/[٠-٩]/g, d => String(ar.indexOf(d)));
       }
 
+      function isValidLibyanPhone(v) { return /^09\d{8}$/.test(v); }
+      function isValidNationalId(v) { return /^\d{12}$/.test(v); }
+      function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+
+      function updateSmartHints() {
+        const ph = $('phone').value.trim();
+        const phHint = $('phoneHint');
+        if (!ph) {
+          phHint.textContent = '10 أرقام تبدأ بـ 09';
+          phHint.className = 'field-hint';
+          $('phone').classList.remove('invalid');
+        } else if (isValidLibyanPhone(ph)) {
+          phHint.textContent = '✓ رقم هاتف ليبي صحيح';
+          phHint.className = 'field-hint ok';
+          $('phone').classList.remove('invalid');
+        } else {
+          phHint.textContent = `يجب أن يكون 10 أرقام ويبدأ بـ 09 (${ph.length}/10)`;
+          phHint.className = 'field-hint err';
+          $('phone').classList.add('invalid');
+        }
+
+        const nid = $('nationalId').value.trim();
+        const nidHint = $('nationalIdHint');
+        if (!nid) {
+          nidHint.textContent = '0 / 12 رقم';
+          nidHint.className = 'field-hint';
+          $('nationalId').classList.remove('invalid');
+        } else if (isValidNationalId(nid)) {
+          nidHint.textContent = '✓ رقم وطني صحيح (12 رقم)';
+          nidHint.className = 'field-hint ok';
+          $('nationalId').classList.remove('invalid');
+        } else {
+          nidHint.textContent = `يجب أن يتكون من 12 رقماً (${nid.length}/12)`;
+          nidHint.className = 'field-hint err';
+          $('nationalId').classList.add('invalid');
+        }
+
+        const em = $('email').value.trim();
+        const emHint = $('emailHint');
+        if (!em) {
+          emHint.textContent = 'مثال: name@gmail.com';
+          emHint.className = 'field-hint';
+          $('email').classList.remove('invalid');
+        } else if (isValidEmail(em)) {
+          emHint.textContent = '✓ صيغة بريد إلكتروني صحيحة';
+          emHint.className = 'field-hint ok';
+          $('email').classList.remove('invalid');
+        } else {
+          emHint.textContent = 'صيغة البريد الإلكتروني غير صحيحة';
+          emHint.className = 'field-hint err';
+          $('email').classList.add('invalid');
+        }
+      }
+
       ['phone', 'nationalId', 'gradYear'].forEach(id => {
         $(id).addEventListener('input', (e) => {
-          const converted = toLatinDigits(e.target.value);
-          if (converted !== e.target.value) e.target.value = converted;
+          const digitsOnly = toLatinDigits(e.target.value).replace(/\D+/g, '');
+          if (digitsOnly !== e.target.value) e.target.value = digitsOnly;
+          updateSmartHints();
         });
       });
+      $('email').addEventListener('input', updateSmartHints);
 
       function updateProgress() {
         let filledCount = 0;
@@ -877,6 +950,7 @@
 
       function clearForm() {
         $('registerForm').reset();
+        updateSmartHints();
         updateProgress();
       }
 
@@ -905,6 +979,23 @@
 
         if (!fullName || !phone || !nationalId || !dob || !gender || !neighborhood || !email || !degree || !major || !university || !gradYear || !grade || !status || !notes) {
           showErrorModal('جميع الحقول إلزامية. يرجى تعبئة كافة البيانات قبل إرسال الاستمارة.');
+          return;
+        }
+
+        updateSmartHints();
+        if (!isValidLibyanPhone(phone)) {
+          $('phone').focus();
+          showErrorModal('رقم الهاتف غير صحيح. يجب إدخال رقم هاتف ليبي مكون من 10 أرقام ويبدأ بـ 09 (مثال: 0910000000).');
+          return;
+        }
+        if (!isValidNationalId(nationalId)) {
+          $('nationalId').focus();
+          showErrorModal('الرقم الوطني غير صحيح. يجب أن يتكون من 12 رقماً بالضبط (0-9).');
+          return;
+        }
+        if (!isValidEmail(email)) {
+          $('email').focus();
+          showErrorModal('صيغة البريد الإلكتروني غير صحيحة. يرجى كتابة بريد صحيح مثل name@gmail.com.');
           return;
         }
 
