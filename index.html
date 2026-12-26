@@ -4,22 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>منظومة تسجيل خريجي مدينة رقدالين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --ly-red: #e70013;
-      --ly-black: #0e1111;
-      --ly-green: #239e46;
-      --ly-green-dark: #157531;
-      --ly-gold: #d4a64a;
-      --surface: rgba(255, 255, 255, 0.94);
-      --surface-solid: #ffffff;
-      --border: rgba(20, 42, 30, 0.12);
-      --text: #15211c;
-      --text-muted: #53645b;
-      --danger: #c4161c;
-      --radius: 20px;
+      --ly-red: #d91c2b;
+      --ly-green: #1ea84a;
+      --ly-green-dark: #147a35;
+      --ly-gold: #cfa64d;
+      --bg-base: #090c0e;
+      --card-bg: rgba(16, 21, 24, 0.86);
+      --input-bg: rgba(24, 31, 35, 0.92);
+      --input-border: rgba(255, 255, 255, 0.12);
+      --border-soft: rgba(255, 255, 255, 0.1);
+      --text: #f1f5f3;
+      --text-muted: #98a8a0;
+      --danger: #ff4d5a;
+      --radius: 22px;
       --radius-sm: 12px;
-      --shadow-card: 0 20px 60px rgba(7, 18, 12, 0.24), 0 4px 16px rgba(7, 18, 12, 0.08);
+      --shadow-card: 0 28px 70px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.06);
     }
 
     * { box-sizing: border-box; }
@@ -27,301 +31,204 @@
     html, body {
       margin: 0;
       min-height: 100%;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
+      font-family: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.65;
       -webkit-font-smoothing: antialiased;
+      background: var(--bg-base);
       overflow-x: hidden;
-      background: #0d1310;
+      font-variant-numeric: lining-nums tabular-nums;
     }
 
-    /* ========== Animated Libyan Flag & Heritage Background ========== */
+    /* ========== Pure Libyan Flag Dark Animated Background ========== */
+    .flag-stripe-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--ly-red) 0% 33.33%, #111517 33.33% 66.66%, var(--ly-green) 66.66% 100%);
+      z-index: 50;
+      box-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+    }
+
     .bg-scene {
       position: fixed;
       inset: 0;
       z-index: 0;
       overflow: hidden;
       pointer-events: none;
+      background: #080b0d;
     }
 
-    /* Flowing tricolor backdrop inspired by the Libyan flag */
-    .bg-tricolor {
-      position: absolute;
-      inset: -10%;
-      background:
-        radial-gradient(ellipse 80% 55% at 15% 12%, rgba(231, 0, 19, 0.52) 0%, transparent 65%),
-        radial-gradient(ellipse 85% 60% at 85% 88%, rgba(35, 158, 70, 0.52) 0%, transparent 65%),
-        radial-gradient(ellipse 90% 50% at 50% 50%, rgba(14, 17, 17, 0.92) 0%, rgba(10, 14, 12, 0.96) 100%);
-      animation: driftGlow 16s ease-in-out infinite alternate;
-    }
-
-    /* Subtle waving tricolor ribbons */
-    .flag-stripe-top {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 6px;
-      background: linear-gradient(90deg, var(--ly-red) 0%, var(--ly-red) 33.3%, var(--ly-black) 33.3%, var(--ly-black) 66.6%, var(--ly-green) 66.6%, var(--ly-green) 100%);
-      box-shadow: 0 2px 18px rgba(212, 166, 74, 0.35);
-      z-index: 20;
-    }
-
-    .bg-wave {
-      position: absolute;
-      left: -10%;
-      width: 120%;
-      height: 180px;
-      opacity: 0.14;
-      animation: waveDrift 14s ease-in-out infinite alternate;
-    }
-    .bg-wave.w1 { top: -20px; }
-    .bg-wave.w2 { bottom: -18px; animation-duration: 18s; animation-direction: alternate-reverse; opacity: 0.16; }
-
-    /* Giant floating Crescent & Star watermark */
-    .bg-emblem {
+    /* Full-bleed sleek dark Libyan Flag SVG backdrop */
+    .bg-flag-full {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: min(76vw, 560px);
-      height: min(76vw, 560px);
-      transform: translate(-50%, -50%);
-      opacity: 0.055;
-      animation: floatEmblem 12s ease-in-out infinite;
-    }
-
-    /* Subtle Leptis Magna / Sabratha arches & dunes silhouette at bottom */
-    .bg-heritage-svg {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: auto;
-      min-height: 140px;
-      max-height: 230px;
+      width: 118vmax;
+      height: 118vmax;
+      min-width: 100vw;
+      min-height: 100vh;
+      transform: translate(-50%, -50%) scale(1.04);
       opacity: 0.22;
+      filter: blur(2px) saturate(1.1);
+      animation: flagBreathe 14s ease-in-out infinite alternate;
     }
 
-    /* Floating subtle historical keywords watermark */
-    .bg-history-words {
+    /* Dark cinematic vignette so text & card pop sharply */
+    .bg-vignette {
       position: absolute;
       inset: 0;
-      overflow: hidden;
+      background:
+        radial-gradient(ellipse 85% 75% at 50% 45%, rgba(8, 11, 13, 0.42) 0%, rgba(8, 11, 13, 0.88) 78%, rgba(6, 8, 10, 0.96) 100%),
+        linear-gradient(180deg, rgba(217, 28, 43, 0.08) 0%, rgba(9, 12, 14, 0.35) 50%, rgba(30, 168, 74, 0.09) 100%);
     }
 
-    .hist-word {
+    /* Soft ambient light pools matching flag colors */
+    .bg-glow-red {
       position: absolute;
-      color: rgba(255, 255, 255, 0.055);
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-      user-select: none;
-      animation: floatWord 18s ease-in-out infinite;
-    }
-
-    .hist-word.hw1 { top: 14%; right: 4%; font-size: clamp(1.2rem, 3vw, 2.2rem); animation-delay: 0s; }
-    .hist-word.hw2 { top: 34%; left: 3%; font-size: clamp(1.1rem, 2.6vw, 1.9rem); animation-delay: -5s; }
-    .hist-word.hw3 { top: 58%; right: 2%; font-size: clamp(1.3rem, 3.2vw, 2.4rem); animation-delay: -9s; }
-    .hist-word.hw4 { bottom: 20%; left: 5%; font-size: clamp(1.1rem, 2.8vw, 2rem); animation-delay: -13s; }
-    .hist-word.hw5 { top: 22%; left: 10%; font-size: clamp(0.95rem, 2.2vw, 1.5rem); color: rgba(212, 166, 74, 0.08); animation-delay: -7s; }
-
-    /* Soft ambient particles */
-    .particle {
-      position: absolute;
+      top: -12%;
+      right: -8%;
+      width: 48vw;
+      height: 48vw;
+      max-width: 620px;
+      max-height: 620px;
       border-radius: 50%;
-      opacity: 0;
-      animation: riseParticle linear infinite;
+      background: radial-gradient(circle, rgba(217, 28, 43, 0.22) 0%, transparent 70%);
+      animation: driftRed 16s ease-in-out infinite alternate;
     }
 
-    @keyframes driftGlow {
-      0% { transform: scale(1) translate(0, 0); }
-      100% { transform: scale(1.06) translate(1.5%, -1.5%); }
+    .bg-glow-green {
+      position: absolute;
+      bottom: -14%;
+      left: -8%;
+      width: 50vw;
+      height: 50vw;
+      max-width: 640px;
+      max-height: 640px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(30, 168, 74, 0.22) 0%, transparent 70%);
+      animation: driftGreen 18s ease-in-out infinite alternate;
     }
 
-    @keyframes waveDrift {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(4%); }
+    @keyframes flagBreathe {
+      0% { transform: translate(-50%, -50%) scale(1.02) rotate(-0.6deg); }
+      100% { transform: translate(-50%, -50%) scale(1.08) rotate(0.6deg); }
     }
 
-    @keyframes floatEmblem {
-      0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
-      50% { transform: translate(-50%, -53%) scale(1.04) rotate(2deg); }
+    @keyframes driftRed {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(-30px, 24px); }
     }
 
-    @keyframes floatWord {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-
-    @keyframes riseParticle {
-      0% { transform: translateY(105vh) scale(0.6); opacity: 0; }
-      15% { opacity: 0.45; }
-      85% { opacity: 0.35; }
-      100% { transform: translateY(-10vh) scale(1.15); opacity: 0; }
+    @keyframes driftGreen {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(32px, -22px); }
     }
 
     /* ========== Layout ========== */
     .page-wrap {
       position: relative;
       z-index: 2;
-      max-width: 880px;
+      max-width: 860px;
       margin: 0 auto;
-      padding: 28px 16px 36px;
+      padding: 36px 16px 40px;
     }
 
     /* Hero Header */
     .hero {
       text-align: center;
-      color: #fff;
-      margin-bottom: 20px;
-      animation: fadeDown 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+      margin-bottom: 24px;
+      animation: fadeDown 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .flag-badge {
       display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 88px;
-      height: 54px;
+      width: 92px;
+      height: 56px;
       border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(212, 166, 74, 0.45);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       position: relative;
-      animation: flagFloat 4.5s ease-in-out infinite;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.2);
+      animation: badgeFloat 4.8s ease-in-out infinite;
     }
 
     .flag-badge::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.28) 48%, transparent 72%);
-      transform: translateX(-120%);
-      animation: sheen 4.5s ease-in-out infinite;
+      background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.26) 48%, transparent 74%);
+      transform: translateX(-130%);
+      animation: sheen 5s ease-in-out infinite;
     }
 
-    @keyframes flagFloat {
-      0%, 100% { transform: translateY(0) rotate(-0.5deg); }
-      50% { transform: translateY(-5px) rotate(0.8deg); }
+    @keyframes badgeFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
     }
 
     @keyframes sheen {
-      0%, 55% { transform: translateX(-120%); }
+      0%, 58% { transform: translateX(-130%); }
       100% { transform: translateX(130%); }
     }
 
     .hero h1 {
       margin: 0;
-      font-size: clamp(1.5rem, 4vw, 2.15rem);
+      font-size: clamp(1.55rem, 4.2vw, 2.25rem);
       font-weight: 800;
-      letter-spacing: -0.01em;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      letter-spacing: -0.015em;
+      color: #ffffff;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.55);
     }
 
     .hero p {
-      margin: 6px auto 12px;
+      margin: 8px auto 0;
       max-width: 560px;
-      font-size: 0.96rem;
-      color: rgba(255, 255, 255, 0.88);
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: rgba(226, 234, 230, 0.8);
     }
 
-    .hero-pills {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #fff;
-      backdrop-filter: blur(8px);
-    }
-
-    .pill.gold {
-      background: rgba(212, 166, 74, 0.18);
-      border-color: rgba(212, 166, 74, 0.45);
-      color: #ffe8ad;
-    }
-
-    /* Historical Strip */
-    .history-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 18px;
-      animation: fadeUp 0.85s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .hist-card {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(10px);
-      border-radius: 14px;
-      padding: 10px 10px;
-      text-align: center;
-      color: #fff;
-      transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
-    }
-
-    .hist-card:hover {
-      transform: translateY(-3px);
-      background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(212, 166, 74, 0.55);
-    }
-
-    .hist-year {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: #ffd97d;
-    }
-
-    .hist-label {
-      font-size: 0.75rem;
-      color: rgba(255, 255, 255, 0.86);
-      margin-top: 2px;
-    }
-
-    /* Main Form Card */
+    /* Main Dark Glass Card */
     .card {
-      background: var(--surface);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.65);
+      background: var(--card-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-soft);
       border-radius: var(--radius);
       box-shadow: var(--shadow-card);
       overflow: hidden;
-      animation: fadeUp 0.85s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: fadeUp 0.8s 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    /* Completion Progress Bar */
+    /* Progress Bar */
     .progress-wrap {
-      background: #ecf2ee;
-      padding: 14px 24px 12px;
-      border-bottom: 1px solid #dbe5df;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 15px 26px 13px;
+      border-bottom: 1px solid var(--border-soft);
     }
 
     .progress-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #264234;
-      margin-bottom: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #cbd6d0;
+      margin-bottom: 8px;
+    }
+
+    .progress-meta #progressText {
+      font-weight: 800;
+      color: #69e08c;
+      direction: ltr;
     }
 
     .progress-track {
-      height: 8px;
-      background: #d2dfd8;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -330,57 +237,57 @@
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--ly-red), var(--ly-gold), var(--ly-green));
+      background: linear-gradient(90deg, var(--ly-red) 0%, var(--ly-gold) 48%, var(--ly-green) 100%);
       transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 12px rgba(30, 168, 74, 0.45);
     }
 
-    .card-body {
-      padding: 24px;
-    }
+    .card-body { padding: 26px; }
 
     .notice {
-      background: #f0f9f3;
-      border: 1px solid #c3e4cd;
+      background: rgba(30, 168, 74, 0.09);
+      border: 1px solid rgba(30, 168, 74, 0.28);
       border-right: 4px solid var(--ly-green);
-      color: #134a26;
+      color: #d3f2dd;
       border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      font-size: 0.87rem;
+      padding: 12px 15px;
+      font-size: 0.89rem;
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 24px;
     }
 
-    .notice svg { flex-shrink: 0; margin-top: 2px; color: var(--ly-green); }
+    .notice svg { flex-shrink: 0; margin-top: 3px; color: #48d674; }
 
     .section-title {
-      margin: 0 0 14px;
-      font-size: 1rem;
-      font-weight: 800;
-      color: #15211c;
+      margin: 0 0 16px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #ffffff;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .section-title .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
+    .section-title .accent-bar {
+      width: 4px;
+      height: 18px;
+      border-radius: 999px;
       background: var(--ly-green);
-      box-shadow: 0 0 0 4px rgba(35, 158, 70, 0.16);
+      box-shadow: 0 0 10px rgba(30, 168, 74, 0.6);
     }
-    .section-title .dot.red {
+
+    .section-title .accent-bar.red {
       background: var(--ly-red);
-      box-shadow: 0 0 0 4px rgba(231, 0, 19, 0.14);
+      box-shadow: 0 0 10px rgba(217, 28, 43, 0.55);
     }
 
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 15px;
-      margin-bottom: 22px;
+      gap: 16px;
+      margin-bottom: 26px;
     }
 
     .field {
@@ -389,21 +296,21 @@
       gap: 6px;
       opacity: 0;
       transform: translateY(10px);
-      animation: fieldIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: fieldIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .field.full { grid-column: 1 / -1; }
 
     label {
       font-size: 0.88rem;
-      font-weight: 700;
-      color: #24362d;
+      font-weight: 600;
+      color: #d7e0db;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
     }
 
-    .req { color: var(--ly-red); font-weight: 900; }
+    .req { color: #ff5b66; font-weight: 800; }
 
     input[type="text"],
     input[type="tel"],
@@ -413,33 +320,46 @@
     select,
     textarea {
       width: 100%;
-      border: 1.5px solid #cfd9d3;
+      border: 1.5px solid var(--input-border);
       border-radius: var(--radius-sm);
-      padding: 11px 13px;
-      font-size: 0.94rem;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      font-weight: 500;
       font-family: inherit;
       color: var(--text);
-      background: #fff;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+      background: var(--input-bg);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.15s ease;
+      font-variant-numeric: lining-nums tabular-nums;
+      color-scheme: dark;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #6b7c74;
     }
 
     input:hover, select:hover, textarea:hover {
-      border-color: #9bb3a5;
+      border-color: rgba(255, 255, 255, 0.26);
     }
 
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--ly-green);
-      box-shadow: 0 0 0 4px rgba(35, 158, 70, 0.14);
+      background: rgba(28, 37, 41, 0.98);
+      box-shadow: 0 0 0 4px rgba(30, 168, 74, 0.18);
       transform: translateY(-1px);
     }
 
     input.filled, select.filled, textarea.filled {
-      border-color: #7cc493;
-      background: #fbfefb;
+      border-color: rgba(72, 214, 116, 0.45);
     }
 
-    textarea { resize: vertical; min-height: 82px; }
+    select option {
+      background: #141a1d;
+      color: #f1f5f3;
+    }
+
+    textarea { resize: vertical; min-height: 86px; }
 
     /* Buttons */
     .btn-row {
@@ -447,13 +367,13 @@
       flex-wrap: wrap;
       gap: 12px;
       align-items: center;
-      padding-top: 6px;
+      padding-top: 4px;
     }
 
     .btn {
       border: 1.5px solid transparent;
       border-radius: var(--radius-sm);
-      padding: 13px 22px;
+      padding: 13px 24px;
       font-size: 0.98rem;
       font-weight: 700;
       font-family: inherit;
@@ -464,91 +384,87 @@
       gap: 8px;
       position: relative;
       overflow: hidden;
-      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
 
     .btn:active:not(:disabled) { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.72; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.7; cursor: not-allowed; }
 
     .btn-primary {
       flex: 1;
       min-width: 220px;
-      background: linear-gradient(135deg, #1b8c3b 0%, #239e46 55%, #167732 100%);
-      color: #fff;
-      box-shadow: 0 10px 24px rgba(35, 158, 70, 0.34);
+      background: linear-gradient(135deg, #1a8c3c 0%, #20aa49 55%, #157431 100%);
+      color: #ffffff;
+      box-shadow: 0 12px 28px rgba(30, 168, 74, 0.34);
     }
 
     .btn-primary::before {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.28) 50%, transparent 75%);
-      transform: translateX(-120%);
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.24) 50%, transparent 75%);
+      transform: translateX(-130%);
       transition: transform 0.65s ease;
     }
 
-    .btn-primary:hover:not(:disabled)::before {
-      transform: translateX(120%);
-    }
+    .btn-primary:hover:not(:disabled)::before { transform: translateX(130%); }
 
     .btn-primary:hover:not(:disabled) {
       transform: translateY(-2px);
-      box-shadow: 0 14px 28px rgba(35, 158, 70, 0.42);
+      box-shadow: 0 16px 34px rgba(30, 168, 74, 0.44);
     }
 
     .btn-secondary {
-      background: #f4f7f5;
-      color: #2c3e35;
-      border-color: #cbd7d0;
+      background: rgba(255, 255, 255, 0.06);
+      color: #dbe3df;
+      border-color: rgba(255, 255, 255, 0.15);
     }
 
     .btn-secondary:hover:not(:disabled) {
-      background: #e9efeb;
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.28);
       transform: translateY(-1px);
     }
 
     .spinner {
       width: 18px;
       height: 18px;
-      border: 2.5px solid rgba(255,255,255,0.35);
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
       border-top-color: #fff;
       border-radius: 50%;
       animation: spin 0.75s linear infinite;
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     /* Footer */
     footer {
       text-align: center;
-      color: rgba(255, 255, 255, 0.76);
-      font-size: 0.82rem;
-      margin-top: 20px;
-      animation: fadeUp 0.9s 0.3s ease both;
+      color: rgba(190, 204, 196, 0.68);
+      font-size: 0.83rem;
+      margin-top: 22px;
+      animation: fadeUp 0.85s 0.25s ease both;
     }
 
-    footer .ly-dot-line {
+    .ly-dots {
       display: inline-flex;
       gap: 6px;
-      margin-left: 6px;
+      margin-left: 8px;
       vertical-align: middle;
     }
 
-    footer .ly-dot-line span {
+    .ly-dots span {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      display: inline-block;
     }
 
     /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(6, 12, 9, 0.68);
-      backdrop-filter: blur(6px);
+      background: rgba(3, 6, 7, 0.78);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -558,16 +474,18 @@
     .modal-backdrop.open { display: flex; }
 
     .modal {
-      background: #fff;
+      background: #141a1d;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 22px;
       max-width: 440px;
       width: 100%;
-      padding: 28px 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+      padding: 30px 24px 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
       text-align: center;
-      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+      color: var(--text);
       position: relative;
       overflow: hidden;
+      animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     .modal.shake {
@@ -579,8 +497,8 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 5px;
-      background: linear-gradient(90deg, var(--ly-red) 0 33.3%, var(--ly-black) 33.3% 66.6%, var(--ly-green) 66.6% 100%);
+      height: 4px;
+      background: linear-gradient(90deg, var(--ly-red) 0 33.3%, #111517 33.3% 66.6%, var(--ly-green) 66.6% 100%);
     }
 
     .status-icon {
@@ -594,15 +512,15 @@
     }
 
     .status-icon.ok {
-      background: #e7f8ec;
-      color: var(--ly-green);
-      box-shadow: 0 0 0 8px rgba(35, 158, 70, 0.1);
+      background: rgba(30, 168, 74, 0.16);
+      color: #46dc76;
+      box-shadow: 0 0 0 8px rgba(30, 168, 74, 0.08);
     }
 
     .status-icon.err {
-      background: #fdecec;
+      background: rgba(255, 77, 90, 0.14);
       color: var(--danger);
-      box-shadow: 0 0 0 8px rgba(196, 22, 28, 0.08);
+      box-shadow: 0 0 0 8px rgba(255, 77, 90, 0.07);
     }
 
     .check-path {
@@ -611,9 +529,7 @@
       animation: drawCheck 0.55s 0.18s ease forwards;
     }
 
-    @keyframes drawCheck {
-      to { stroke-dashoffset: 0; }
-    }
+    @keyframes drawCheck { to { stroke-dashoffset: 0; } }
 
     @keyframes popIn {
       from { opacity: 0; transform: scale(0.9) translateY(14px); }
@@ -636,9 +552,7 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @keyframes fieldIn {
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes fieldIn { to { opacity: 1; transform: translateY(0); } }
 
     /* Toast */
     .toast-container {
@@ -653,26 +567,29 @@
     }
 
     .toast {
-      background: #143322;
-      color: #fff;
+      background: #142219;
+      color: #f1f5f3;
+      border: 1px solid rgba(30, 168, 74, 0.4);
+      border-right: 4px solid var(--ly-green);
       padding: 12px 15px;
       border-radius: 12px;
       font-size: 0.88rem;
       font-weight: 600;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-      border-right: 4px solid var(--ly-green);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
       animation: fadeUp 0.25s ease both;
     }
+
     .toast.error {
-      background: #5b1014;
+      background: #2b1316;
+      border-color: rgba(255, 77, 90, 0.4);
       border-right-color: var(--ly-red);
     }
 
     @media (max-width: 700px) {
+      .page-wrap { padding: 26px 14px 32px; }
       .form-grid { grid-template-columns: 1fr; }
-      .history-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .card-body { padding: 18px; }
-      .progress-wrap { padding: 12px 18px; }
+      .progress-wrap { padding: 13px 18px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -689,67 +606,25 @@
 
   <div class="flag-stripe-top" aria-hidden="true"></div>
 
-  <!-- Animated Libyan Flag & Historical Heritage Backdrop -->
+  <!-- Pure Libyan Flag Background Only -->
   <div class="bg-scene" aria-hidden="true">
-    <div class="bg-tricolor"></div>
-
-    <!-- Top subtle wave -->
-    <svg class="bg-wave w1" viewBox="0 0 1440 180" preserveAspectRatio="none">
-      <path fill="#e70013" d="M0,64 C240,140 480,0 720,70 C960,140 1200,15 1440,80 L1440,0 L0,0 Z"/>
+    <svg class="bg-flag-full" viewBox="0 0 900 540" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <rect width="900" height="135" y="0" fill="#E70013"/>
+      <rect width="900" height="270" y="135" fill="#000000"/>
+      <rect width="900" height="135" y="405" fill="#239E46"/>
+      <circle cx="435" cy="270" r="76" fill="#FFFFFF"/>
+      <circle cx="458" cy="270" r="63" fill="#000000"/>
+      <polygon points="526,232 536,261 566,261 542,278 551,307 526,290 501,307 510,278 486,261 516,261" fill="#FFFFFF"/>
     </svg>
-
-    <!-- Giant subtle Crescent & Star emblem -->
-    <svg class="bg-emblem" viewBox="0 0 200 200" fill="none">
-      <path d="M116 40a60 60 0 1 0 0 120 48 48 0 1 1 0-120z" fill="#ffffff"/>
-      <polygon points="148,78 153,93 169,93 156,102 161,117 148,108 135,117 140,102 127,93 143,93" fill="#ffffff"/>
-    </svg>
-
-    <!-- Historical Words Watermark -->
-    <div class="bg-history-words">
-      <span class="hist-word hw1">لبدة الكبرى</span>
-      <span class="hist-word hw2">استقلال ليبيا ١٩٥١</span>
-      <span class="hist-word hw3">شحات • صبراتة</span>
-      <span class="hist-word hw4">غدامس • فزان • برقة • طرابلس</span>
-      <span class="hist-word hw5">وحدة الوطن وبناء المستقبل</span>
-    </div>
-
-    <!-- Heritage Arches & Desert Dunes Silhouette -->
-    <svg class="bg-heritage-svg" viewBox="0 0 1440 220" preserveAspectRatio="none">
-      <!-- Desert dune back -->
-      <path fill="rgba(212,166,74,0.22)" d="M0,175 Q280,105 580,165 T1180,140 T1440,160 L1440,220 L0,220 Z"/>
-      <!-- Roman-inspired Leptis Magna arches silhouette -->
-      <g fill="rgba(255,255,255,0.16)">
-        <rect x="60" y="135" width="16" height="85"/>
-        <rect x="118" y="135" width="16" height="85"/>
-        <path d="M60,135 C60,105 134,105 134,135 L118,135 C118,118 76,118 76,135 Z"/>
-
-        <rect x="148" y="135" width="16" height="85"/>
-        <rect x="206" y="135" width="16" height="85"/>
-        <path d="M148,135 C148,105 222,105 222,135 L206,135 C206,118 164,118 164,135 Z"/>
-
-        <rect x="1220" y="130" width="18" height="90"/>
-        <rect x="1282" y="130" width="18" height="90"/>
-        <path d="M1220,130 C1220,96 1300,96 1300,130 L1282,130 C1282,112 1238,112 1238,130 Z"/>
-        <rect x="1210" y="100" width="100" height="8" rx="2"/>
-      </g>
-      <!-- Green wave foreground -->
-      <path fill="#239e46" d="M0,192 Q360,152 720,192 T1440,182 L1440,220 L0,220 Z"/>
-    </svg>
-
-    <!-- Bottom subtle wave -->
-    <svg class="bg-wave w2" viewBox="0 0 1440 180" preserveAspectRatio="none">
-      <path fill="#239e46" d="M0,100 C320,170 640,30 960,110 C1200,165 1340,85 1440,120 L1440,180 L0,180 Z"/>
-    </svg>
-
-    <div id="particlesLayer"></div>
+    <div class="bg-vignette"></div>
+    <div class="bg-glow-red"></div>
+    <div class="bg-glow-green"></div>
   </div>
 
-  <!-- Main Content -->
   <div class="page-wrap">
     <header class="hero">
-      <!-- Crisp inline Libyan Flag SVG -->
       <div class="flag-badge" aria-label="علم ليبيا">
-        <svg viewBox="0 0 90 54" width="88" height="54" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 90 54" width="92" height="56" xmlns="http://www.w3.org/2000/svg">
           <rect width="90" height="13.5" y="0" fill="#E70013"/>
           <rect width="90" height="27" y="13.5" fill="#000000"/>
           <rect width="90" height="13.5" y="40.5" fill="#239E46"/>
@@ -758,14 +633,10 @@
           <polygon points="52.6,23.2 53.6,26.1 56.6,26.1 54.2,27.8 55.1,30.7 52.6,29 50.1,30.7 51,27.8 48.6,26.1 51.6,26.1" fill="#FFFFFF"/>
         </svg>
       </div>
-
       <h1>منظومة تسجيل خريجي مدينة رقدالين</h1>
       <p>منصة رقمية خاصة لجمع وتوثيق بيانات الكفاءات والخريجين من أبناء مدينة رقدالين لبناء المستقبل معاً.</p>
-
-
     </header>
 
-    <!-- Form Card -->
     <main class="card">
       <div class="progress-wrap">
         <div class="progress-meta">
@@ -781,11 +652,11 @@
         <div class="notice">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           <div>
-            <strong>ملاحظة:</strong> جميع الحقول إلزامية. يُرجى إدخال بياناتك بدقة كما تظهر في مستنداتك الرسمية؛ يمنع النظام تكرار التسجيل تلقائياً عند تطابق الرقم الوطني أو رقم الهاتف أو الاسم الرباعي.
+            <strong>ملاحظة:</strong> جميع الحقول إلزامية. يُرجى إدخال بياناتك بدقة بالأرقام الإنجليزية (0-9) كما تظهر في مستنداتك الرسمية؛ يمنع النظام تكرار التسجيل تلقائياً عند تطابق الرقم الوطني أو رقم الهاتف أو الاسم الرباعي.
           </div>
         </div>
 
-        <h2 class="section-title"><span class="dot red"></span> أولاً: البيانات الشخصية والتواصل</h2>
+        <h2 class="section-title"><span class="accent-bar red"></span> أولاً: البيانات الشخصية والتواصل</h2>
         <div class="form-grid">
           <div class="field full" style="animation-delay:0.05s">
             <label for="fullName">الاسم الرباعي الكامل <span class="req">*</span></label>
@@ -794,12 +665,12 @@
 
           <div class="field" style="animation-delay:0.09s">
             <label for="phone">رقم الهاتف / واتساب <span class="req">*</span></label>
-            <input type="tel" id="phone" required placeholder="مثال: 0910000000" />
+            <input type="tel" id="phone" dir="ltr" style="text-align:right;" required placeholder="0910000000" />
           </div>
 
           <div class="field" style="animation-delay:0.13s">
             <label for="nationalId">الرقم الوطني <span class="req">*</span></label>
-            <input type="text" id="nationalId" required placeholder="12 رقم" inputmode="numeric" />
+            <input type="text" id="nationalId" dir="ltr" style="text-align:right;" required placeholder="12 digits (0-9)" inputmode="numeric" />
           </div>
 
           <div class="field" style="animation-delay:0.17s">
@@ -823,12 +694,12 @@
 
           <div class="field" style="animation-delay:0.29s">
             <label for="email">البريد الإلكتروني <span class="req">*</span></label>
-            <input type="email" id="email" required placeholder="example@mail.com" />
+            <input type="email" id="email" dir="ltr" style="text-align:right;" required placeholder="example@mail.com" />
           </div>
         </div>
 
-        <h2 class="section-title"><span class="dot"></span> ثانياً: المؤهل العلمي والوضع الحالي</h2>
-        <div class="form-grid" style="margin-bottom: 18px;">
+        <h2 class="section-title"><span class="accent-bar"></span> ثانياً: المؤهل العلمي والوضع الحالي</h2>
+        <div class="form-grid" style="margin-bottom: 20px;">
           <div class="field" style="animation-delay:0.33s">
             <label for="degree">المؤهل العلمي <span class="req">*</span></label>
             <select id="degree" required>
@@ -853,7 +724,7 @@
 
           <div class="field" style="animation-delay:0.45s">
             <label for="gradYear">سنة التخرج <span class="req">*</span></label>
-            <input type="number" id="gradYear" required min="1980" max="2035" placeholder="مثال: 2024" />
+            <input type="number" id="gradYear" dir="ltr" style="text-align:right;" required min="1980" max="2035" placeholder="2024" />
           </div>
 
           <div class="field" style="animation-delay:0.49s">
@@ -895,12 +766,12 @@
     </main>
 
     <footer>
-      <span class="ly-dot-line" aria-hidden="true">
+      <span class="ly-dots" aria-hidden="true">
         <span style="background: var(--ly-red);"></span>
-        <span style="background: #fff;"></span>
+        <span style="background: #ffffff;"></span>
         <span style="background: var(--ly-green);"></span>
       </span>
-      جميع البيانات المرسلة محفوظة بسرية تامة في قاعدة بيانات الخريجين المعتمدة — رقدالين
+      جميع البيانات المرسلة محفوظة بسرية تامة في قاعدة بيانات خريجي مدينة رقدالين
     </footer>
   </div>
 
@@ -948,23 +819,18 @@
 
       function $(id) { return document.getElementById(id); }
 
-      // Subtle floating ambient particles in Libyan flag & gold hues
-      (function spawnParticles() {
-        const layer = $('particlesLayer');
-        const colors = ['rgba(231,0,19,0.55)', 'rgba(35,158,70,0.55)', 'rgba(255,255,255,0.45)', 'rgba(212,166,74,0.5)'];
-        for (let i = 0; i < 16; i++) {
-          const p = document.createElement('span');
-          p.className = 'particle';
-          const size = 4 + Math.random() * 6;
-          p.style.width = size + 'px';
-          p.style.height = size + 'px';
-          p.style.left = (Math.random() * 100) + '%';
-          p.style.background = colors[i % colors.length];
-          p.style.animationDuration = (14 + Math.random() * 14) + 's';
-          p.style.animationDelay = (-Math.random() * 20) + 's';
-          layer.appendChild(p);
-        }
-      })();
+      // Always convert any typed Arabic-Indic digits (٠-٩) to Western digits (0-9)
+      function toLatinDigits(str) {
+        const ar = '٠١٢٣٤٥٦٧٨٩';
+        return String(str || '').replace(/[٠-٩]/g, d => String(ar.indexOf(d)));
+      }
+
+      ['phone', 'nationalId', 'gradYear'].forEach(id => {
+        $(id).addEventListener('input', (e) => {
+          const converted = toLatinDigits(e.target.value);
+          if (converted !== e.target.value) e.target.value = converted;
+        });
+      });
 
       function updateProgress() {
         let filledCount = 0;
@@ -1023,8 +889,8 @@
         e.preventDefault();
 
         const fullName = $('fullName').value.trim();
-        const phone = $('phone').value.trim();
-        const nationalId = $('nationalId').value.trim();
+        const phone = toLatinDigits($('phone').value.trim());
+        const nationalId = toLatinDigits($('nationalId').value.trim());
         const dob = $('dob').value.trim();
         const gender = $('gender').value;
         const neighborhood = $('neighborhood').value.trim();
@@ -1032,7 +898,7 @@
         const degree = $('degree').value;
         const major = $('major').value.trim();
         const university = $('university').value.trim();
-        const gradYear = $('gradYear').value.trim();
+        const gradYear = toLatinDigits($('gradYear').value.trim());
         const grade = $('grade').value;
         const status = $('status').value;
         const notes = $('notes').value.trim();
@@ -1048,7 +914,6 @@
         btn.innerHTML = '<span class="spinner"></span> جاري التحقق والإرسال...';
 
         try {
-          // 1. Check duplicate against the database across all devices
           const checkUrl = `${ENDPOINT_URL}?action=check&nationalId=${encodeURIComponent(nationalId)}&phone=${encodeURIComponent(phone)}&fullName=${encodeURIComponent(fullName)}`;
           const chkResp = await fetch(checkUrl);
           if (chkResp.ok) {
@@ -1059,7 +924,6 @@
             }
           }
 
-          // 2. Build record (no attachments required)
           const record = {
             action: 'register',
             id: generateId(),
@@ -1081,7 +945,6 @@
             createdAt: new Date().toISOString()
           };
 
-          // 3. Submit to Google Apps Script
           const resp = await fetch(ENDPOINT_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
