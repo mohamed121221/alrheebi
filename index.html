@@ -771,7 +771,7 @@
         <span style="background: #ffffff;"></span>
         <span style="background: var(--ly-green);"></span>
       </span>
-      جميع البيانات المرسلة محفوظة بسرية تامة في قاعدة بيانات خريجين - ليبيا
+      تُرسل البيانات إلى منظومة التسجيل. لا تُدخل بيانات حقيقية إلا بعد التأكد من حماية قاعدة البيانات.
     </footer>
   </div>
 
@@ -784,7 +784,7 @@
           <polyline class="check-path" points="20 6 9 17 4 12"/>
         </svg>
       </div>
-      <h2 style="margin: 0 0 8px;">تم تسجيل بياناتك بنجاح!</h2>
+      <h2 style="margin: 0 0 8px;">تم إرسال طلب التسجيل!</h2>
       <p id="successSummary" style="color: var(--text-muted); font-size: 0.92rem; margin: 0 0 20px;"></p>
       <button type="button" class="btn btn-primary" style="width: 100%; min-width: 0;" id="closeSuccessModalBtn">حسناً</button>
     </div>
@@ -889,114 +889,61 @@
         e.preventDefault();
 
         const fullName = $('fullName').value.trim();
-        const phone = toLatinDigits($('phone').value.trim());
-        const nationalId = toLatinDigits($('nationalId').value.trim());
-        const dob = $('dob').value.trim();
+        const phone = $('phone').value.trim();
+        const nationalId = $('nationalId').value.trim();
+        const dob = $('dob').value;
         const gender = $('gender').value;
         const neighborhood = $('neighborhood').value.trim();
         const email = $('email').value.trim();
         const degree = $('degree').value;
         const major = $('major').value.trim();
         const university = $('university').value.trim();
-        const gradYear = toLatinDigits($('gradYear').value.trim());
+        const gradYear = $('gradYear').value.trim();
         const grade = $('grade').value;
         const status = $('status').value;
         const notes = $('notes').value.trim();
 
-        if (!fullName || !phone || !nationalId || !dob || !gender || !neighborhood || !email || !degree || !major || !university || !gradYear || !grade || !status || !notes) {
+        if (!fullName || !phone || !nationalId || !dob || !gender || !neighborhood ||
+            !email || !degree || !major || !university || !gradYear || !grade ||
+            !status || !notes) {
           showErrorModal('جميع الحقول إلزامية. يرجى تعبئة كافة البيانات قبل إرسال الاستمارة.');
           return;
         }
 
         const btn = $('submitBtn');
-        const originalHtml = btn.innerHTML;
+        const oldBtnText = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = '<span class="spinner"></span> جاري التحقق والإرسال...';
+        btn.innerHTML = 'جارٍ إرسال الطلب...';
+
+        const record = {
+          id: 'GR-' + Date.now(),
+          fullName, phone, nationalId, dob, gender, neighborhood, email,
+          degree, major, university, gradYear, grade, status, notes,
+          createdAt: new Date().toISOString()
+        };
 
         try {
-          // 1. Check duplicate against the database (non-blocking if CORS prevents reading response)
-          try {
-            const checkUrl = `${ENDPOINT_URL}?action=check&nationalId=${encodeURIComponent(nationalId)}&phone=${encodeURIComponent(phone)}&fullName=${encodeURIComponent(fullName)}`;
-            const chkResp = await fetch(checkUrl, { method: 'GET', redirect: 'follow' });
-            if (chkResp.ok) {
-              const chkData = await chkResp.json().catch(() => null);
-              if (chkData && chkData.exists) {
-                showErrorModal(chkData.reason || 'البيانات مسجلة مسبقاً، لا يمكن إعادة التسجيل.');
-                return;
-              }
-            }
-          } catch (chkErr) {
-            // Continue to POST where server-side duplicate check also runs
-          }
+          // Apps Script لا يتيح للمتصفح قراءة الرد بشكل موثوق عبر CORS.
+          // لذلك نرسل الطلب بصيغة text/plain ونوضح للمستخدم أن الطلب أُرسل،
+          // بينما التحقق الفعلي من الحفظ والإشعارات يتم في سجل Apps Script.
+          await fetch(ENDPOINT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(record)
+          });
 
-          const record = {
-            action: 'register',
-            id: generateId(),
-            fullName,
-            phone,
-            nationalId,
-            dob,
-            gender,
-            neighborhood,
-            email,
-            degree,
-            major,
-            university,
-            gradYear: Number(gradYear),
-            grade,
-            status,
-            notes,
-            attachments: [],
-            createdAt: new Date().toISOString()
-          };
-
-          // 2. Send POST with redirect follow; fallback to no-cors so Google Apps Script always receives data
-          let savedOk = false;
-          try {
-            const resp = await fetch(ENDPOINT_URL, {
-              method: 'POST',
-              redirect: 'follow',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify(record)
-            });
-            const resJson = await resp.json().catch(() => null);
-
-            if (resJson && resJson.status === 'duplicate') {
-              showErrorModal(resJson.message || 'البيانات مسجلة مسبقاً، لا يمكن إعادة التسجيل.');
-              return;
-            }
-            if (resJson && resJson.status === 'error') {
-              showErrorModal('حدث خطأ أثناء حفظ البيانات في قاعدة البيانات: ' + (resJson.message || ''));
-              return;
-            }
-            if (resp.ok || resp.type === 'opaque') {
-              savedOk = true;
-            }
-          } catch (postErr) {
-            // Fallback for browsers that block CORS redirect on Apps Script POST
-            await fetch(ENDPOINT_URL, {
-              method: 'POST',
-              mode: 'no-cors',
-              redirect: 'follow',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify(record)
-            });
-            savedOk = true;
-          }
-
-          if (!savedOk) {
-            showErrorModal('تعذر الاتصال بقاعدة البيانات حالياً. يرجى المحاولة مرة أخرى بعد قليل.');
-            return;
-          }
-
-          $('successSummary').textContent = `رقم التسجيل المرجعي: ${record.id} — ${record.fullName}. تم إرسال بياناتك بنجاح.`;
+          $('successSummary').textContent =
+            `رقم الطلب المرجعي: ${record.id} — ${record.fullName}. تم إرسال طلب التسجيل.`;
           $('successModal').classList.add('open');
           clearForm();
         } catch (err) {
-          showErrorModal('تعذر إرسال البيانات إلى قاعدة البيانات. تأكد من اتصالك بالإنترنت ومن أن صلاحية النشر في Apps Script مضبوطة على (أي شخص / Anyone).');
+          showErrorModal('تعذر إرسال الطلب. تحقق من اتصال الإنترنت وحاول مجددًا.');
+          console.error('Registration request error:', err);
         } finally {
           btn.disabled = false;
-          btn.innerHTML = originalHtml;
+          btn.innerHTML = oldBtnText;
         }
       });
 
